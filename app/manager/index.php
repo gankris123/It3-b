@@ -214,6 +214,21 @@ if ($section === 'baranggay' && $action === 'update') {
 
         if ($name !== '' && $location !== '' && $area !== '') {
 
+            // Prevent duplicate baranggay name
+            $check = $pdo->prepare("
+                SELECT baranggay_id
+                FROM baranggay
+                WHERE baranggay_name = ?
+                AND baranggay_id <> ?
+            ");
+            $check->execute([$name, $id]);
+
+            if ($check->fetch()) {
+                $_SESSION['alert'] = 'Baranggay already exists.';
+                header("Location: index.php?section=baranggay&action=update&id=" . $id);
+                exit;
+            }
+
             $stmt = $pdo->prepare("
                 UPDATE baranggay
                 SET
@@ -517,6 +532,14 @@ if ($section === 'assignments' && $action === 'done') {
         <a href="index.php?section=assignments">Assignment</a>
     </nav>
     <hr>
+
+    <?php
+    if (!empty($_SESSION['alert'])) {
+        $alertMsg = $_SESSION['alert'];
+        unset($_SESSION['alert']);
+        echo '<script>alert(' . json_encode($alertMsg) . ');</script>';
+    }
+    ?>
 
     <?php if ($section === 'agents'): ?>
 
