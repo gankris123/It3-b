@@ -459,35 +459,98 @@ if ($section === 'assignments' && $action === 'done') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Library System</title>
+    <title>Agent Designation System</title>
+    <style>
+    body {
+        background: #f5f5f5;
+        font-family: Roboto, system-ui, -apple-system, sans-serif;
+        color: #212121;
+        margin: 0;
+        padding: 0 1rem 1rem;
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    h1,
+    h2 {
+        color: #1976d2;
+    }
+
+    nav a {
+        color: #1976d2;
+        margin-right: 1rem;
+        text-decoration: none;
+    }
+
+    nav a:hover {
+        text-decoration: underline;
+    }
+
+    table {
+        background: #fff;
+        border-collapse: collapse;
+        width: 100%;
+    }
+
+    th,
+    td {
+        border: 1px solid #e0e0e0;
+        padding: 8px;
+    }
+
+    th {
+        background: #1976d2;
+        color: #fff;
+    }
+
+    input,
+    select,
+    button {
+        padding: 6px;
+        margin: 4px 0;
+    }
+
+    button {
+        background: #1976d2;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+    }
+
+    a {
+        color: #1976d2;
+    }
+</style>
 </head>
 <body>
-    <h1>Simple Library System</h1>
+    <h1>Agent Designation System</h1>
     <a href="../auth/signout.php">Sign Out</a>
     <nav>
-        <a href="index.php?section=students">Students</a>
-        <a href="index.php?section=books">Books</a>
-        <a href="index.php?section=borrow">Borrow</a>
+        <a href="index.php?section=agents">Agents</a>
+        <a href="index.php?section=baranggay">Baranggay</a>
+        <a href="index.php?section=assignments">Assignment</a>
     </nav>
     <hr>
-    <?php if($section==='students'): ?>
-        <h1>Students</h1>
+
+    <?php if ($section === 'agents'): ?>
+
+        <h1>Agents</h1>
         <p>
-            <a href="index.php?section=students&action=create">
-                Add Student
+            <a href="index.php?section=agents&action=create">
+                Add Agent
             </a>
         </p>
 
-        <?php if($action==='create'): ?>
+        <?php if ($action === 'create'): ?>
 
-            <h2>Add student</h2>
+            <h2>Add Agent</h2>
 
             <form method="POST">
                 <p>
                     <label>First Name</label>
                     <br>
                     <input type="text"
-                        name="student_first_name"
+                        name="agent_first_name"
                         required
                     />
                 </p>
@@ -495,16 +558,39 @@ if ($section === 'assignments' && $action === 'done') {
                     <label>Last Name</label>
                     <br>
                     <input type="text"
-                        name="student_last_name"
+                        name="agent_last_name"
                         required
                     />
                 </p>
-                
                 <p>
-                    <label>Course</label>
+                    <label>Position</label>
                     <br>
                     <input type="text"
-                        name="student_course"
+                        name="agent_position"
+                        required
+                    />
+                </p>
+                <p>
+                    <label>Contact Number</label>
+                    <br>
+                    <input type="text"
+                        name="agent_contact_number"
+                        required
+                    />
+                </p>
+                <p>
+                    <label>Email</label>
+                    <br>
+                    <input type="email"
+                        name="agent_email"
+                        required
+                    />
+                </p>
+                <p>
+                    <label>Address</label>
+                    <br>
+                    <input type="text"
+                        name="agent_address"
                         required
                     />
                 </p>
@@ -513,22 +599,22 @@ if ($section === 'assignments' && $action === 'done') {
                     Save
                 </button>
 
-                <a href="index.php?section=students">
+                <a href="index.php?section=agents">
                     Cancel
                 </a>
             </form>
 
-        <?php elseif($action==='update'): ?>
+        <?php elseif ($action === 'update'): ?>
 
-            <h2>Update Student</h2>
+            <h2>Update Agent</h2>
 
             <form method="POST">
                 <p>
                     <label>First Name</label>
                     <br>
                     <input type="text"
-                        name="student_first_name"
-                        value="<?=  htmlspecialchars($student['student_first_name'])?>"
+                        name="agent_first_name"
+                        value="<?= htmlspecialchars($agent['agent_first_name']) ?>"
                         required
                     />
                 </p>
@@ -536,19 +622,247 @@ if ($section === 'assignments' && $action === 'done') {
                     <label>Last Name</label>
                     <br>
                     <input type="text"
-                        name="student_last_name"
-                        value="<?=  htmlspecialchars($student['student_last_name'])?>"
+                        name="agent_last_name"
+                        value="<?= htmlspecialchars($agent['agent_last_name']) ?>"
                         required
                     />
                 </p>
-                
                 <p>
-                    <label>Course</label>
+                    <label>Position</label>
                     <br>
                     <input type="text"
-                        name="student_course"
-                        value="<?=  htmlspecialchars($student['student_course'])?>"
+                        name="agent_position"
+                        value="<?= htmlspecialchars($agent['agent_position']) ?>"
                         required
+                    />
+                </p>
+                <p>
+                    <label>Contact Number</label>
+                    <br>
+                    <input type="text"
+                        name="agent_contact_number"
+                        value="<?= htmlspecialchars($agent['agent_contact_number']) ?>"
+                        required
+                    />
+                </p>
+                <p>
+                    <label>Email</label>
+                    <br>
+                    <input type="email"
+                        name="agent_email"
+                        value="<?= htmlspecialchars($agent['agent_email']) ?>"
+                        required
+                    />
+                </p>
+                <p>
+                    <label>Address</label>
+                    <br>
+                    <input type="text"
+                        name="agent_address"
+                        value="<?= htmlspecialchars($agent['agent_address']) ?>"
+                        required
+                    />
+                </p>
+                <p>
+                    <label>Status</label>
+                    <br>
+                    <select name="agent_status" required>
+                        <option value="available">available</option>
+                        <option value="assigned">assigned</option>
+                        <option value="on_leave">on_leave</option>
+                        <option value="inactive">inactive</option>
+                    </select>
+                </p>
+
+                <button type="submit">
+                    Update
+                </button>
+
+                <a href="index.php?section=agents">
+                    Cancel
+                </a>
+            </form>
+
+        <?php else: ?>
+
+            <table border="1" cellpadding="8">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>First Name</th>
+                        <th>Last Name</th>
+                        <th>Position</th>
+                        <th>Contact</th>
+                        <th>Email</th>
+                        <th>Address</th>
+                        <th>Status</th>
+                        <th>Created At</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($agents as $agent): ?>
+                        <tr>
+                            <td>
+                                <?= htmlspecialchars($agent['agent_id']) ?>
+                            </td>
+                            <td>
+                                <?= htmlspecialchars($agent['agent_first_name']) ?>
+                            </td>
+                            <td>
+                                <?= htmlspecialchars($agent['agent_last_name']) ?>
+                            </td>
+                            <td>
+                                <?= htmlspecialchars($agent['agent_position']) ?>
+                            </td>
+                            <td>
+                                <?= htmlspecialchars($agent['agent_contact_number']) ?>
+                            </td>
+                            <td>
+                                <?= htmlspecialchars($agent['agent_email']) ?>
+                            </td>
+                            <td>
+                                <?= htmlspecialchars($agent['agent_address']) ?>
+                            </td>
+                            <td>
+                                <?= htmlspecialchars($agent['agent_status']) ?>
+                            </td>
+                            <td>
+                                <?= htmlspecialchars($agent['agent_created_at']) ?>
+                            </td>
+                            <td>
+                                <a href="index.php?section=agents&action=update&id=<?= $agent['agent_id'] ?>">
+                                    Edit
+                                </a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+
+        <?php endif; ?>
+
+    <?php endif; ?>
+
+    <?php if ($section === 'baranggay'): ?>
+
+        <h1>Baranggay</h1>
+        <p>
+            <a href="index.php?section=baranggay&action=create">
+                Add Baranggay
+            </a>
+        </p>
+
+        <?php if ($action === 'create'): ?>
+
+            <h2>Add Baranggay</h2>
+
+            <form method="POST">
+                <p>
+                    <label>Name</label>
+                    <br>
+                    <input type="text"
+                        name="baranggay_name"
+                        required
+                    />
+                </p>
+                <p>
+                    <label>Location</label>
+                    <br>
+                    <input type="text"
+                        name="baranggay_location"
+                        required
+                    />
+                </p>
+                <p>
+                    <label>Area Description</label>
+                    <br>
+                    <input type="text"
+                        name="area_description"
+                        required
+                    />
+                </p>
+                <p>
+                    <label>Captain</label>
+                    <br>
+                    <input type="text"
+                        name="baranggay_captain"
+                    />
+                </p>
+                <p>
+                    <label>Contact Number</label>
+                    <br>
+                    <input type="text"
+                        name="baranggay_contact_number"
+                    />
+                </p>
+
+                <button type="submit">
+                    Save
+                </button>
+
+                <a href="index.php?section=baranggay">
+                    Cancel
+                </a>
+            </form>
+
+        <?php elseif ($action === 'update'): ?>
+
+            <?php
+            $id = (int) ($_GET['id'] ?? 0);
+            $stmt = $pdo->prepare("
+                SELECT *
+                FROM baranggay
+                WHERE baranggay_id = ?
+            ");
+            $stmt->execute([$id]);
+            $baranggay = $stmt->fetch();
+            ?>
+
+            <h2>Update Baranggay</h2>
+
+            <form method="POST">
+                <p>
+                    <label>Name</label>
+                    <br>
+                    <input type="text"
+                        name="baranggay_name"
+                        value="<?= htmlspecialchars($baranggay['baranggay_name']) ?>"
+                        required
+                    />
+                </p>
+                <p>
+                    <label>Location</label>
+                    <br>
+                    <input type="text"
+                        name="baranggay_location"
+                        value="<?= htmlspecialchars($baranggay['baranggay_location']) ?>"
+                        required
+                    />
+                </p>
+                <p>
+                    <label>Area Description</label>
+                    <br>
+                    <input type="text"
+                        name="area_description"
+                        value="<?= htmlspecialchars($baranggay['area_description']) ?>"
+                        required
+                    />
+                </p>
+                <p>
+                    <label>Captain</label>
+                    <br>
+                    <input type="text"
+                        name="baranggay_captain"
+                        value="<?= htmlspecialchars($baranggay['baranggay_captain']) ?>"
+                    />
+                </p>
+                <p>
+                    <label>Contact Number</label>
+                    <br>
+                    <input type="text"
+                        name="baranggay_contact_number"
+                        value="<?= htmlspecialchars($baranggay['baranggay_contact_number']) ?>"
                     />
                 </p>
 
@@ -556,415 +870,274 @@ if ($section === 'assignments' && $action === 'done') {
                     Update
                 </button>
 
-                <a href="index.php?section=students">
+                <a href="index.php?section=baranggay">
                     Cancel
                 </a>
             </form>
 
         <?php else: ?>
 
-        <table border="1" cellpadding="8">
+            <table border="1" cellpadding="8">
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>First Name</th>
-                        <th>Last Name</th>
-                        <th>Course</th>
+                        <th>Name</th>
+                        <th>Location</th>
+                        <th>Area</th>
+                        <th>Captain</th>
+                        <th>Contact</th>
                         <th>Created At</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach($students as $student): ?>
+                    <?php foreach (($baranggays ?? []) as $bg): ?>
                         <tr>
                             <td>
-                                <?= htmlspecialchars($student['student_id']) ?>
+                                <?= htmlspecialchars($bg['baranggay_id']) ?>
                             </td>
                             <td>
-                                <?= htmlspecialchars($student['student_first_name']) ?>
+                                <?= htmlspecialchars($bg['baranggay_name']) ?>
                             </td>
                             <td>
-                                <?= htmlspecialchars($student['student_last_name']) ?>
+                                <?= htmlspecialchars($bg['baranggay_location']) ?>
                             </td>
                             <td>
-                                <?= htmlspecialchars($student['student_course']) ?>
+                                <?= htmlspecialchars($bg['area_description']) ?>
                             </td>
                             <td>
-                                <?= htmlspecialchars($student['student_created_at']) ?>
+                                <?= htmlspecialchars($bg['baranggay_captain']) ?>
                             </td>
                             <td>
-                                <a href="index.php?section=students&action=update&id=<?= $student['student_id'] ?>">Edit</a>
-                                |
-                                <a>Delete</a>
+                                <?= htmlspecialchars($bg['baranggay_contact_number']) ?>
                             </td>
-
+                            <td>
+                                <?= htmlspecialchars($bg['baranggay_created_at']) ?>
+                            </td>
+                            <td>
+                                <a href="index.php?section=baranggay&action=update&id=<?= $bg['baranggay_id'] ?>">
+                                    Edit
+                                </a>
+                                <a href="index.php?section=baranggay&action=delete&id=<?= $bg['baranggay_id'] ?>"
+                                    onclick="return confirm('Delete?');">
+                                    Delete
+                                </a>
+                            </td>
                         </tr>
-                    <?php endforeach?>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+
+        <?php endif; ?>
+    <?php endif; ?>
+    <?php if ($section === 'assignments'): ?>
+
+        <h1>Assignments</h1>
+        <p>
+            <a href="index.php?section=assignments&action=create">
+                Assign Agent
+            </a>
+        </p>
+
+        <?php if ($action === 'create'): ?>
+
+            <h2>Assign Agent</h2>
+
+            <form method="POST" id="assignForm">
+                <p>
+                    <label>Agent</label>
+                    <br>
+                    <select name="agent_id" required>
+                        <?php foreach (($availableAgents ?? []) as $a): ?>
+                            <option value="<?= $a['agent_id'] ?>"
+                                data-status="<?= htmlspecialchars($a['agent_status']) ?>">
+                                <?= htmlspecialchars($a['agent_first_name'] . ' ' . $a['agent_last_name']) ?>
+                                <?php if ($a['agent_status'] !== 'available'): ?>
+                                    (<?= htmlspecialchars($a['agent_status']) ?>)
+                                <?php endif; ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </p>
+                <p>
+                    <label>Barangay</label>
+                    <br>
+                    <select name="barangay_id" required>
+                        <?php foreach (($barangayList ?? []) as $b): ?>
+                            <option value="<?= $b['baranggay_id'] ?>">
+                                <?= htmlspecialchars($b['baranggay_name']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </p>
+                <p>
+                    <label>Shift</label>
+                    <br>
+                    <select name="shift_name">
+                        <option value="whole_day">whole_day</option>
+                        <option value="morning">morning</option>
+                        <option value="afternoon">afternoon</option>
+                        <option value="night">night</option>
+                    </select>
+                </p>
+                <p>
+                    <label>Assignment Date</label>
+                    <br>
+                    <input type="datetime-local"
+                        name="assignment_date"
+                        value="<?= date('Y-m-d\TH:i') ?>"
+                        required
+                    />
+                </p>
+                <p>
+                    <label>Assignment End Date</label>
+                    <br>
+                    <input type="datetime-local"
+                        name="assignment_end_date"
+                    />
+                </p>
+
+                <button type="submit">
+                    Assign
+                </button>
+
+                <a href="index.php?section=assignments">
+                    Cancel
+                </a>
+            </form>
+
+        <?php elseif ($action === 'update'): ?>
+
+            <h2>Edit Assignment</h2>
+
+            <form method="POST">
+                <p>
+                    <label>Agent</label>
+                    <br>
+                    <select name="agent_id" required>
+                        <?php foreach (($availableAgents ?? []) as $a): ?>
+                            <option value="<?= $a['agent_id'] ?>" <?= $a['agent_id'] == $assignment['agent_id'] ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($a['agent_first_name'] . ' ' . $a['agent_last_name']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </p>
+                <p>
+                    <label>Barangay</label>
+                    <br>
+                    <select name="barangay_id" required>
+                        <?php foreach (($barangayList ?? []) as $b): ?>
+                            <option value="<?= $b['baranggay_id'] ?>" <?= $b['baranggay_id'] == $assignment['baranggay_id'] ? 'selected' : '' ?>>
+                                <?= htmlspecialchars($b['baranggay_name']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </p>
+                <p>
+                    <label>Shift</label>
+                    <br>
+                    <select name="shift_name">
+                        <?php foreach (['whole_day', 'morning', 'afternoon', 'night'] as $s): ?>
+                            <option value="<?= $s ?>" <?= $s === $assignment['shift_name'] ? 'selected' : '' ?>><?= $s ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </p>
+                <p>
+                    <label>Assignment Date</label>
+                    <br>
+                    <input type="date" name="assignment_date" value="<?= date('Y-m-d', strtotime($assignment['assignment_date'])) ?>" required />
+                </p>
+                <p>
+                    <label>Assignment End Date</label>
+                    <br>
+                    <input type="date" name="assignment_end_date" value="<?= $assignment['assignment_end_date'] ? date('Y-m-d', strtotime($assignment['assignment_end_date'])) : '' ?>" />
+                </p>
+
+                <button type="submit">
+                    Update
+                </button>
+
+                <a href="index.php?section=assignments">
+                    Cancel
+                </a>
+            </form>
+
+        <?php else: ?>
+
+            <table border="1" cellpadding="8">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Agent</th>
+                        <th>Barangay</th>
+                        <th>Shift</th>
+                        <th>Status</th>
+                        <th>Assignment Date</th>
+                        <th>Assignment End Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach (($assignments ?? []) as $as): ?>
+                        <tr>
+                            <td>
+                                <?= htmlspecialchars($as['assignment_id']) ?>
+                            </td>
+                            <td>
+                                <?= htmlspecialchars($as['agent_first_name'] . ' ' . $as['agent_last_name']) ?>
+                            </td>
+                            <td>
+                                <?= htmlspecialchars($as['baranggay_name']) ?>
+                            </td>
+                            <td>
+                                <?= htmlspecialchars($as['shift_name']) ?>
+                            </td>
+                            <td>
+                                <?= htmlspecialchars($as['assignment_status']) ?>
+                            </td>
+                            <td>
+                                <?= htmlspecialchars($as['assignment_date']) ?>
+                            </td>
+                            <td>
+                                <?php if ($as['assignment_end_date']): ?>
+                                    <?= htmlspecialchars($as['assignment_end_date']) ?>
+                                <?php else: ?>
+                                    Not ended
+                                <?php endif; ?>
+                            </td>
+                                    
+                            <td>
+                                <a href="index.php?section=assignments&action=update&id=<?= $as['assignment_id'] ?>">
+                                    Edit
+                                </a>
+                                |
+                                <?php if ($as['assignment_status'] === 'active'): ?>
+                                    <a href="index.php?section=assignments&action=done&id=<?= $as['assignment_id'] ?>"
+                                        onclick="return confirm('Mark as done?');">
+                                        Done
+                                    </a>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
                 </tbody>
             </table>
 
         <?php endif; ?>
 
-    
     <?php endif; ?>
-
-    <?php if($section==='books'): ?>
-
-            <h2>Books</h2>
-
-            <p>
-                <a href="index.php?section=books&action=create">
-                    Add Book
-                </a>
-            </p>
-
-            <?php if ($action === 'create'): ?>
-
-                <h3>Add Book</h3>
-
-                <form method="POST">
-
-                    <p>
-                        <label>Title:</label><br>
-                        <input
-                            type="text"
-                            name="book_title"
-                            required
-                        >
-                    </p>
-
-                    <p>
-                        <label>Author:</label><br>
-                        <input
-                            type="text"
-                            name="book_author"
-                            required
-                        >
-                    </p>
-
-                    <p>
-                        <label>Category:</label><br>
-                        <input
-                            type="text"
-                            name="book_category"
-                            required
-                        >
-                    </p>
-
-                    <button type="submit">
-                        Save
-                    </button>
-
-                    <a href="index.php?section=books">
-                        Cancel
-                    </a>
-
-                </form>
-
-            <?php elseif ($action === 'update'): ?>
-
-                <h3>Update Book</h3>
-
-                <form method="POST">
-
-                    <p>
-                        <label>Title:</label><br>
-                        <input
-                            type="text"
-                            name="book_title"
-                            value="<?= htmlspecialchars($book['book_title']) ?>"
-                            required
-                        >
-                    </p>
-
-                    <p>
-                        <label>Author:</label><br>
-                        <input
-                            type="text"
-                            name="book_author"
-                            value="<?= htmlspecialchars($book['book_author']) ?>"
-                            required
-                        >
-                    </p>
-
-                    <p>
-                        <label>Category:</label><br>
-                        <input
-                            type="text"
-                            name="book_category"
-                            value="<?= htmlspecialchars($book['book_category']) ?>"
-                            required
-                        >
-                    </p>
-
-                    <button type="submit">
-                        Update
-                    </button>
-
-                    <a href="index.php?section=books">
-                        Cancel
-                    </a>
-
-                </form>
-
-            <?php else: ?>
-
-                <table border="1" cellpadding="8">
-
-                    <thead>
-
-                        <tr>
-                            <th>ID</th>
-                            <th>Title</th>
-                            <th>Author</th>
-                            <th>Category</th>
-                            <th>Created At</th>
-                            <th>Actions</th>
-                        </tr>
-
-                    </thead>
-
-                    <tbody>
-
-                        <?php foreach ($books as $book): ?>
-
-                            <tr>
-
-                                <td>
-                                    <?= htmlspecialchars($book['book_id']) ?>
-                                </td>
-
-                                <td>
-                                    <?= htmlspecialchars($book['book_title']) ?>
-                                </td>
-
-                                <td>
-                                    <?= htmlspecialchars($book['book_author']) ?>
-                                </td>
-
-                                <td>
-                                    <?= htmlspecialchars($book['book_category']) ?>
-                                </td>
-
-                                <td>
-                                    <?= htmlspecialchars($book['book_created_at']) ?>
-                                </td>
-
-                                <td>
-
-                                    <a href="index.php?section=books&action=update&id=<?= $book['book_id'] ?>">
-                                        Edit
-                                    </a>
-
-                                    |
-
-                                    <a
-                                        href="index.php?section=books&action=delete&id=<?= $book['book_id'] ?>"
-                                        onclick="return confirm('Delete this book?');"
-                                    >
-                                        Delete
-                                    </a>
-
-                                </td>
-
-                            </tr>
-
-                        <?php endforeach; ?>
-
-                    </tbody>
-
-                </table>
-
-            <?php endif; ?>
-
-
-    <?php endif; ?>
-
-    <?php if($section==='borrow'): ?>
-        <h1>Borrow</h1>
-        <p>
-            <a href="index.php?section=borrow&action=create">
-                Borrow a Book  
-            </a>
-        </p>
-
-        <?php if($action==='create'):?>
-            <h3>Borrow a Book</h3>
-
-            <form method="POST">
-
-                <label>Student</label>
-                <br>
-                <select name=student_id required>
-                    <option value="">
-                        -- Select Student--
-                    </option>
-                    <?php foreach($students as $student): ?>
-                        <option value="<?= $student['student_id']?> ">
-                            <?= htmlspecialchars(
-                                $student['student_first_name']
-                                .' '.
-                                $student['student_last_name']
-                            )?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-
-                <br>
-                <br>
-
-                <label>Book</label>
-                <br>
-                <select name=book_id required>
-                    <option value="">
-                        -- Select Book--
-                    </option>
-                    <?php foreach($books as $book): ?>
-                        <option value="<?= $book['book_id']?> ">
-                            <?= htmlspecialchars(
-                                $book['book_title']
-                                .'-'.
-                                $book['book_author']
-                            )?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-                
-                <br>
-                <button type="submit">
-                    Borrow
-                </button
-
-                <a href="index.php?section=borrow">
-                    Cancel
-                </a
-            </form>
-
-
-
-        <?php else: ?>
-
-        <table border="1" cellpadding="8">
-
-            <thead>
-
-                <tr>
-                    <th>ID</th>
-                    <th>Student</th>
-                    <th>Book</th>
-                    <th>Borrow Date</th>
-                    <th>Return Date</th>
-                    <th>Status</th>
-                    <th>Actions</th>
-                </tr>
-
-            </thead>
-
-
-            <tbody>
-
-                <?php foreach ($borrowRecords as $borrow): ?>
-
-                    <tr>
-
-                        <td>
-                            <?= htmlspecialchars($borrow['borrow_id']) ?>
-                        </td>
-
-                        <td>
-
-                            <?= htmlspecialchars(
-                                $borrow['student_first_name']
-                                . ' '
-                                . $borrow['student_last_name']
-                            ) ?>
-
-                        </td>
-
-                        <td>
-
-                            <?= htmlspecialchars(
-                                $borrow['book_title']
-                            ) ?>
-
-                            -
-                            <?= htmlspecialchars(
-                                $borrow['book_author']
-                            ) ?>
-
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($borrow['borrow_date']) ?>
-                        </td>
-
-                        <td>
-
-                            <?php if ($borrow['borrow_return_date']): ?>
-
-                                <?= htmlspecialchars(
-                                    $borrow['borrow_return_date']
-                                ) ?>
-
-                            <?php else: ?>
-
-                                Not returned
-
-                            <?php endif; ?>
-
-                        </td>
-
-                        <td>
-
-                            <?php if ($borrow['borrow_return_date']): ?>
-
-                                Returned
-
-                            <?php else: ?>
-
-                                Borrowed
-
-                            <?php endif; ?>
-
-                        </td>
-
-                        <td>
-
-                            <?php if (!$borrow['borrow_return_date']): ?>
-
-                                <a
-                                    href="index.php?section=borrow&action=return&id=<?= $borrow['borrow_id'] ?>"
-                                    onclick="return confirm('Mark this book as returned?');"
-                                >
-                                    Return
-                                </a>
-
-                            <?php endif; ?>
-
-                        </td>
-
-                    </tr>
-
-                <?php endforeach; ?>
-
-            </tbody>
-
-        </table>
-        <?php endif;?>
-
-
-
-    <?php endif; ?>
-    
-</body>
-
-<?php if (isset($_SESSION['alert'])): ?>
 
     <script>
-        alert(<?=json_encode($_SESSION['alert'])?>);
+        var assignForm = document.getElementById('assignForm');
+        if (assignForm) assignForm.addEventListener('submit', function (e) {
+            var select = document.querySelector('select[name="agent_id"]');
+            var option = select.options[select.selectedIndex];
+            if (option && option.dataset.status !== 'available') {
+                e.preventDefault();
+                alert('This agent is still on mission and cannot be assigned again.');
+            }
+        });
     </script>
 
-    <?php unset($_SESSION['alert']); ?>
-
-<?php endif; ?>
+</body>
 </html>

@@ -1,177 +1,113 @@
-CREATE TABLE IF NOT EXIST students(
+CREATE TABLE IF NOT EXISTS agents(
 
-    student_id PRIMARY KEY AUTO_INCREMENT,
+    agent_id INT PRIMARY KEY AUTO_INCREMENT,
 
-    student_first_name VACRHAR(50) NOT NULL,
-    student_last_name VARCHAR(50) NOT NULL,
+    agent_code VARCHAR(20) NOT NULL UNIQUE,
 
+    agent_first_name VARCHAR(50) NOT NULL,
+    agent_middle_name VARCHAR(50) NULL,
+    agent_last_name VARCHAR(50) NOT NULL,
 
-    student_course VARCHAR(50) NOT NULL,
+    agent_position VARCHAR(50) NOT NULL,
+    agent_contact_number VARCHAR(15) NOT NULL,
+    agent_email VARCHAR(100) NULL,
+    agent_address VARCHAR(150) NULL,
 
-    student_created_at TIMESTAMP NOT NULL
-        DEFAULT CURRENT_TIMESTAMP
+    agent_status ENUM('available','assigned','on_leave','inactive') NOT NULL
+        DEFAULT 'available',
 
-
-)ENGINE=innoDB
-DEFAULT CHARSET=utf8mb4
-COLLATE=utf8mb4_general_ci;
-
-
-CREATE TABLE IF NOT EXIST books(
-
-    book_id INT PRIMARY KEY AUTO_INCREMENT,
-
-
-    book_title VARCHAR(50) NOT NULL,
-    book_author VARCHAR(50) NOT NULL,
-    book_category VARCHAR(50) NOT NULL,
-
-
-    book_created_at TIMESTAMP NOT NULL
-        DEFAULT CURRENT_TIMESTAMP
-
-
-
-)ENGINE=innoDB
-DEFAULT CHARSET=utf8mb4
-COLLATE=utf8mb4_general_ci;
-
-
-CREATE TABLE IF NOT EXIST borrow(
-
-    borrow_id INT AUTO_INCREMENT PRIMARY KEY,
-
-
-    student_id INT NOT NULL,
-    book_id INT NOT NULL,
-
-    -- borrow timestamp not null by default
-    Borrow_date TIMESTAMP NOT NULL
+    agent_created_at TIMESTAMP NOT NULL
         DEFAULT CURRENT_TIMESTAMP,
 
-        -- borrow return timestamp null by default
-        borrow_return_date TIMESTAMP NULL
-        DEFAULT NULL,
+    user_id INT NULL,
 
-
-        -- borrow
-
-        CONSTRAINT fk-borrow_student
-        FOREIGN KEY (student_id)
-        ON UPDATE CASCADE
-        ON DELETE RESTRICT,
-
-
-        CONSTRAINT fk_borrow_book
-        FOREIGN KEY (book_id)
-        REFERENCES books(book_id)
-        ON UPDATE CASCADE
-        ON DELETE RESTRICT
-
-)ENGINE=innoDB
-DEFAULT CHARSET=utf8mb4
-COLLATE=utf8mb4_general_ci;
-
---Insert statement#1
-
-
-
-    INSERT INTO students(
-        student_first_name,
-        student_last_name,
-        student_course
-
-    ) VALUES
-
-    ('HUNTZ RENDEVER','NAVARRO','BSIT'),
-    ('BON GABRIEL','NAVARRO','BSMT'),
-    ('REB','NAVARRO','BSCRIM'),
-    ('CHRIS','SOLAR','COMSCI');
--- Insert statement #2: Insert books
-
-
-INSERT INTO BOOKS(
-    book_title,
-    book_author,
-    book-category
-
-) VALUES
-    ('NOLI ME TANGERE','JOSE RIZAL','HISTORICAL FICTION'),
-    ('EL FILIBUSTERSIMO','JOSE RIZAL','HISTORICAL FICTION'),
-    ('FLORANTE AT LAURA','FRANCISCO BALAGTAS','FICTION');
-
-
-    --Insert statement #3 Insert borrow
-    INSERT INTO borrow(
-        student_id,
-        book_id
-
-
-    ) VALUES
-        (1, 2),
-        (2,1),
-        (2, 3);
-
-
-CREATE TABLE IF NOT EXISTS students(
-
-    student_id INT PRIMARY KEY AUTO_INCREMENT,
-
-    student_first_name VARCHAR(50) NOT NULL,
-    student_last_name VARCHAR(50) NOT NULL,
-
-    student_course VARCHAR(50) NOT NULL,
-
-    student_created_at TIMESTAMP NOT NULL
-        DEFAULT CURRENT_TIMESTAMP
+    CONSTRAINT fk_agents_user
+        FOREIGN KEY (user_id) REFERENCES users(user_id)
+        ON DELETE SET NULL
 
 )ENGINE=InnoDB
 DEFAULT CHARSET=utf8mb4
 COLLATE=utf8mb4_general_ci;
 
 
-CREATE TABLE IF NOT EXISTS books(
+CREATE TABLE IF NOT EXISTS baranggay(
 
-    book_id INT PRIMARY KEY AUTO_INCREMENT,
+    baranggay_id INT PRIMARY KEY AUTO_INCREMENT,
 
-    book_title VARCHAR(50) NOT NULL,
-    book_author VARCHAR(50) NOT NULL,
-    book_category VARCHAR(50) NOT NULL,
+    baranggay_name VARCHAR(50) NOT NULL UNIQUE,
+    baranggay_location VARCHAR(100) NOT NULL,
+    area_description VARCHAR(100) NOT NULL,
 
-    book_created_at TIMESTAMP NOT NULL
+    baranggay_captain VARCHAR(100) NULL,
+    baranggay_contact_number VARCHAR(15) NULL,
+
+    baranggay_created_at TIMESTAMP NOT NULL
         DEFAULT CURRENT_TIMESTAMP
 
 )ENGINE=InnoDB
 DEFAULT CHARSET=utf8mb4
 COLLATE=utf8mb4_general_ci;
 
+CREATE TABLE IF NOT EXISTS accomplishments (
+    accomplishment_id INT AUTO_INCREMENT PRIMARY KEY,
+    agent_id INT NOT NULL,
+    assignment_id INT NULL,
+    accomplishment_description VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
-CREATE TABLE IF NOT EXISTS borrow(
+    CONSTRAINT fk_accomplishments_agent
+        FOREIGN KEY (agent_id) REFERENCES agents(agent_id)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_accomplishments_assignment
+        FOREIGN KEY (assignment_id) REFERENCES assignments(assignment_id)
+        ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-    borrow_id INT AUTO_INCREMENT PRIMARY KEY,
+CREATE TABLE IF NOT EXISTS assignments(
 
-    student_id INT NOT NULL,
-    book_id INT NOT NULL,
+    assignment_id INT AUTO_INCREMENT PRIMARY KEY,
 
-    -- borrow timestamp not null by default
-    Borrow_date TIMESTAMP NOT NULL
+    agent_id INT NOT NULL,
+    baranggay_id INT NOT NULL,
+
+    -- what the agent does and when
+    shift_name ENUM('morning','afternoon','night','whole_day') NOT NULL,
+
+    assignment_date TIMESTAMP NOT NULL
         DEFAULT CURRENT_TIMESTAMP,
 
-    -- borrow return timestamp null by default
-    borrow_return_date TIMESTAMP NULL
+    -- NULL = still assigned
+    assignment_end_date TIMESTAMP NULL
         DEFAULT NULL,
 
-    -- borrow
+    assignment_status ENUM('active','completed','cancelled') NOT NULL
+        DEFAULT 'active',
 
-    CONSTRAINT fk_borrow_student
-        FOREIGN KEY (student_id)
-        REFERENCES students(student_id)
+    assignment_cancel_reason VARCHAR(255) NULL,
+
+    assignment_updated_at TIMESTAMP NOT NULL
+        DEFAULT CURRENT_TIMESTAMP
+        ON UPDATE CURRENT_TIMESTAMP,
+
+    -- helper column: holds agent_id only while the assignment is active,
+    -- otherwise NULL. The unique key below then blocks a 2nd active
+    -- assignment for the same agent.
+    active_agent_id INT
+        GENERATED ALWAYS AS (
+            IF(assignment_status = 'active', agent_id, NULL)
+        ) VIRTUAL,
+
+    CONSTRAINT uq_one_active_assignment UNIQUE (active_agent_id),
+
+    CONSTRAINT fk_assignment_agent
+        FOREIGN KEY (agent_id)
+        REFERENCES agents(agent_id)
         ON UPDATE CASCADE
         ON DELETE RESTRICT,
 
-    CONSTRAINT fk_borrow_book
-        FOREIGN KEY (book_id)
-        REFERENCES books(book_id)
+    CONSTRAINT fk_assignment_baranggay
+        FOREIGN KEY (baranggay_id)
+        REFERENCES baranggay(baranggay_id)
         ON UPDATE CASCADE
         ON DELETE RESTRICT
 
@@ -180,43 +116,45 @@ DEFAULT CHARSET=utf8mb4
 COLLATE=utf8mb4_general_ci;
 
 
--- Insert statement #1
 
-INSERT INTO students(
-    student_first_name,
-    student_last_name,
-    student_course
-
-) VALUES
-
-    ('HUNTZ RENDEVER','NAVARRO','BSIT'),
-    ('BON GABRIEL','NAVARRO','BSMT'),
-    ('REB','NAVARRO','BSCRIM'),
-    ('CHRIS','SOLAR','COMSCI');
+-- Baranggays
+INSERT INTO baranggay
+    (baranggay_name, baranggay_location, area_description, baranggay_captain, baranggay_contact_number)
+VALUES
+    ('dahilayan',   'North District',  'Residential area',  'Cap. Sagonlay',    '09181234561'),
+    ('Sankanan',    'South District',  'Commercial area',   'Cap. Salvo',    '09181234562'),
+    ('ticala',    'East District',   'Industrial area',   'Cap. barzaga',   '09181234563'),
+    ('lindaban',      'West District',   'Agricultural area', 'Cap.  Tolentino', '09181234564');
 
 
--- Insert statement #2: Insert books
+-- Baranggays
+INSERT INTO baranggay
+    (baranggay_name, baranggay_location, area_description, baranggay_captain, baranggay_contact_number)
+VALUES
+    ('dahilayan',   'North District',  'Residential area',  'Cap. Sagonlay',    '09181234561'),
+    ('Sankanan',    'South District',  'Commercial area',   'Cap. Salvo',    '09181234562'),
+    ('ticala',    'East District',   'Industrial area',   'Cap. barzaga',   '09181234563'),
+    ('lindaban',      'West District',   'Agricultural area', 'Cap.  Tolentino', '09181234564');
 
-INSERT INTO books(
-    book_title,
-    book_author,
-    book_category
+-- Assignments
+INSERT INTO assignments
+    (agent_id, baranggay_id, shift_name, assignment_date, assignment_end_date, assignment_status)
+VALUES
+    (1, 1, 'morning',   '2026-12-02 08:00:00', NULL,                    'active'),
+    (2, 2, 'afternoon', '2026-12-02 13:00:00', NULL,                    'active'),
+    (3, 3, 'night',     '2026-12-01 20:00:00', '2026-12-01 23:00:00', 'completed');
 
-) VALUES
+CREATE TABLE IF NOT EXISTS accomplishments (
+    accomplishment_id INT AUTO_INCREMENT PRIMARY KEY,
+    agent_id INT NOT NULL,
+    assignment_id INT NULL,
+    accomplishment_description VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
-    ('NOLI ME TANGERE','JOSE RIZAL','HISTORICAL FICTION'),
-    ('EL FILIBUSTERSIMO','JOSE RIZAL','HISTORICAL FICTION'),
-    ('FLORANTE AT LAURA','FRANCISCO BALAGTAS','FICTION');
-
-
--- Insert statement #3: Insert borrow
-
-INSERT INTO borrow(
-    student_id,
-    book_id
-
-) VALUES
-
-    (1, 2),
-    (2, 1),
-    (2, 3);
+    CONSTRAINT fk_accomplishments_agent
+        FOREIGN KEY (agent_id) REFERENCES agents(agent_id)
+        ON DELETE CASCADE,
+    CONSTRAINT fk_accomplishments_assignment
+        FOREIGN KEY (assignment_id) REFERENCES assignments(assignment_id)
+        ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
