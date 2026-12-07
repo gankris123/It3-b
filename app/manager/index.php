@@ -253,91 +253,204 @@ if ($section === 'baranggay' && $action === 'delete') {
     exit;
 }
 
-// Borrow a book
-if($section==='borrow' && $action==="create"){
 
-    if($_SERVER['REQUEST_METHOD'] === 'POST'){
-        
-        $studentId = (int)($_POST['student_id'] ?? 0);
-        $bookId = (int)($_POST['book_id'] ?? 0);
+// Assignments
+if ($section === 'assignments') {
+    $stmt = $pdo->query("
+        SELECT
+            a.*,
+            ag.agent_first_name,
+            ag.agent_last_name,
+            b.baranggay_name
+        FROM assignments a
+        INNER JOIN agents ag
+            ON a.agent_id = ag.agent_id
+        INNER JOIN baranggay b
+            ON a.baranggay_id = b.baranggay_id
+        ORDER BY a.assignment_id DESC
+    ");
 
-        if($studentId > 0  && $bookId >0){
+    $assignments = $stmt->fetchAll();
 
-            // Check if student has an unreturned book
-            $stmt = $pdo->prepare("
-                SELECT borrow_id
-                FROM borrow
-                WHERE  student_id=?
-                    AND borrow_return_date is NULL
-                LIMIT 1
-            ");
+    // Fetch agents for assignment form
+    $stmt = $pdo->query("
+        SELECT
+            agent_id,
+            agent_first_name,
+            agent_last_name,
+            agent_status
+        FROM agents
+        ORDER BY agent_last_name
+    ");
 
-            $stmt->execute([$studentId]);
-            $studentBorrow = $stmt->fetch();
+    $availableAgents = $stmt->fetchAll();
 
-            if($studentBorrow){
-                $_SESSION['alert'] = 'This student cannot borrow another book because a previous book has not been returned';
-            } else {
+    // Fetch barangays for assignment form
+    $stmt = $pdo->query("
+        SELECT
+            baranggay_id,
+            baranggay_name
+        FROM baranggay
+        ORDER BY baranggay_name
+    ");
 
-                // Check if book is already returned
-                $stmt = $pdo->prepare("
-                    SELECT borrow_id
-                    FROM borrow
-                    WHERE book_id=?
-                        AND borrow_return_date is NULL
-                    LIMIT 1
-                ");
+    $barangayList = $stmt->fetchAll();
+}
 
-                $stmt->execute([$bookId]);
-                $bookBorrow = $stmt->fetch();
+// Create Assignment
+if ($section === 'assignments' && $action === 'create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
-                if($bookBorrow){
-                    $_SESSION['alert'] = 'This book cannot be borrowed because it has not been returned';
-                }else{
+    $agentId    = (int) ($_POST['agent_id'] ?? 0);
+    $barangayId = (int) ($_POST['barangay_id'] ?? 0);
+    $shift      = trim($_POST['shift_name'] ?? 'whole_day');
+    $assignmentDate    = trim($_POST['assignment_date'] ?? '');
+    $assignmentEndDate = trim($_POST['assignment_end_date'] ?? '');
 
-                    // Create borrow record finally 
-                    $stmt = $pdo->prepare("
-                        INSERT INTO borrow(
-                            student_id,
-                            book_id
-                        )
-                        VALUES(?,?)
-                    ");
+    if ($assignmentDate === '') {
+        $assignmentDate = date('Y-m-d H:i:s');
+    }
 
-                    $stmt->execute([
-                        $studentId,
-                        $bookId
-                    ]);
+    if ($agentId > 0 && $barangayId > 0) {
 
-                    $_SESSION['alert'] = 'Book borrowed successfully';
-                }
-            }
+        // Re-check agent status on the server
+        $stmt = $pdo->prepare("
+            SELECT agent_status
+            FROM agents
+            WHERE agent_id = ?
+        ");
+        $stmt->execute([$agentId]);
+        $agentRow = $stmt->fetch();
 
-            header("Location: index.php?section=borrow");
+        if (!$agentRow || $agentRow['agent_status'] !== 'available') {
+            $_SESSION['alert'] = 'This agent is still on mission and cannot be assigned again.';
+            header("Location: index.php?section=assignments&action=create");
             exit;
         }
 
-    }
+        $stmt = $pdo->prepare("
+            INSERT INTO assignments (
+                agent_id,
+                baranggay_id,
+                shift_name,
+                assignment_date,
+                assignment_end_date
+            )
+            VALUES (?, ?, ?, ?, ?)
+        ");
 
+        $stmt->execute([
+            $agentId,
+            $barangayId,
+            $shift,
+            $assignmentDate,
+            $assignmentEndDate !== '' ? $assignmentEndDate : null
+        ]);
+
+        $pdo->prepare("
+            UPDATE agents
+            SET agent_status = 'assigned'
+            WHERE agent_id = ?
+        ")->execute([$agentId]);
+
+        header("Location: index.php?section=assignments");
+        exit;
+    }
 }
 
-// Return a book
-if($section==='borrow' && $action==='return'){
-    $borrowId = (int) ($_GET['id'] ??0);
+// Update Assignment
+if ($section === 'assignments' && $action === 'update') {
+
+    $id = (int) ($_GET['id'] ?? 0);
 
     $stmt = $pdo->prepare("
-        UPDATE borrow
-        SET borrow_return_date = CURRENT_TIMESTAMP
-        WHERE borrow_id = ?
+        SELECT *
+        FROM assignments
+        WHERE assignment_id = ?
+    ");
+    $stmt->execute([$id]);
+    $assignment = $stmt->fetch();
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+        $agentId           = (int) ($_POST['agent_id'] ?? 0);
+        $barangayId        = (int) ($_POST['barangay_id'] ?? 0);
+        $shift             = trim($_POST['shift_name'] ?? 'whole_day');
+        $assignmentDate    = trim($_POST['assignment_date'] ?? '');
+        $assignmentEndDate = trim($_POST['assignment_end_date'] ?? '');
+
+        if ($agentId > 0 && $barangayId > 0) {
+
+            $stmt = $pdo->prepare("
+                UPDATE assignments
+                SET
+                    agent_id = ?,
+                    baranggay_id = ?,
+                    shift_name = ?,
+                    assignment_date = ?,
+                    assignment_end_date = ?
+                WHERE assignment_id = ?
+            ");
+
+            $stmt->execute([
+                $agentId,
+                $barangayId,
+                $shift,
+                $assignmentDate,
+                $assignmentEndDate !== '' ? $assignmentEndDate : null,
+                $id
+            ]);
+
+            header("Location: index.php?section=assignments");
+            exit;
+        }
+    }
+}
+
+// Done Assignment
+if ($section === 'assignments' && $action === 'done') {
+
+    $id = (int) ($_GET['id'] ?? 0);
+
+    $stmt = $pdo->prepare("
+        SELECT agent_id
+        FROM assignments
+        WHERE assignment_id = ?
     ");
 
-    $stmt->execute([$borrowId]);
+    $stmt->execute([$id]);
+    $row = $stmt->fetch();
 
-    $_SESSION['alert'] = "Book returned successfully.";
+    if ($row) {
+        $pdo->prepare("
+            UPDATE assignments
+            SET
+                assignment_status = 'completed',
+                assignment_end_date = CURRENT_TIMESTAMP
+            WHERE assignment_id = ?
+        ")->execute([$id]);
 
-    header("Location: index.php?section=borrow");
+        $pdo->prepare("
+            UPDATE agents
+            SET agent_status = 'available'
+            WHERE agent_id = ?
+        ")->execute([$row['agent_id']]);
+
+        // Reflect to agent's accomplishments
+        $pdo->prepare("
+            INSERT INTO accomplishments (agent_id, assignment_id, accomplishment_description)
+            VALUES (?, ?, ?)
+        ")->execute([
+            $row['agent_id'],
+            $id,
+            'Completed assignment #' . $id
+        ]);
+    }
+
+    header("Location: index.php?section=assignments");
     exit;
 }
+
+
 
 ?>
 
