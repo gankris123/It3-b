@@ -1,7 +1,7 @@
 <?php
 // Database Connection
 $host = 'localhost';
-$db = 'it3b_lab_db';
+$db = 'tigpaniid_db';
 $user ='root';
 $pass = '';
 $charset = 'utf8mb4';

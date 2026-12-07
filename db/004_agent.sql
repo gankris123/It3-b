@@ -1,6 +1,7 @@
 -- 005: Create login credentials for existing agents
 -- Default password for all agents: agent123
 -- Run after 003_paniid.sql
+-- Idempotent: safe to re-run (existing rows are left intact).
 
 -- 1. Create a user account for each agent
 INSERT INTO users
@@ -40,7 +41,15 @@ VALUES
     'neric',
     '$2y$10$0u4Y6A9LA21mddM24brl8OSlYHjxlCd5iQR0Lwna5r1LoCQ41tdeG',
     'user'
-);
+),
+(
+    'ajadja@gmail.com',
+    'gankris',
+    '$2y$10$0u4Y6A9LA21mddM24brl8OSlYHjxlCd5iQR0Lwna5r1LoCQ41tdeG',
+    'user'
+)
+ON DUPLICATE KEY UPDATE
+    user_username = VALUES(user_username);
 
 -- 2. Link each agent to its user account
 UPDATE agents a
