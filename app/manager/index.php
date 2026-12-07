@@ -86,57 +86,62 @@ if ($section === 'agents' && $action === 'create') {
     }
 }
 
-// Update Student
-if($section==='students'&& $action==='update'){
-    
-    $studentId = (int) ($_GET['id'] ?? 0);
+// Update Agent
+if ($section === 'agents' && $action === 'update') {
 
-    // Retrieve Student Information
-    $stmt =  $pdo->prepare("
+    $agentId = (int) ($_GET['id'] ?? 0);
+
+    // Retrieve Agent Information
+    $stmt = $pdo->prepare("
         SELECT *
-        FROM students
-        WHERE student_id =?
+        FROM agents
+        WHERE agent_id = ?
     ");
 
-    $stmt->execute([$studentId]);
+    $stmt->execute([$agentId]);
+    $agent = $stmt->fetch();
 
-    $student = $stmt->fetch();
+    // Update Agent Info
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    // Update Student Info 
-    if($_SERVER['REQUEST_METHOD'] === 'POST'){
+        $firstName     = trim($_POST['agent_first_name'] ?? '');
+        $lastName      = trim($_POST['agent_last_name'] ?? '');
+        $position      = trim($_POST['agent_position'] ?? '');
+        $contactNumber = trim($_POST['agent_contact_number'] ?? '');
+        $email         = trim($_POST['agent_email'] ?? '');
+        $address       = trim($_POST['agent_address'] ?? '');
+        $status        = trim($_POST['agent_status'] ?? '');
 
-        $firstName = trim($_POST['student_first_name'] ?? '');
-        $lastName = trim($_POST['student_last_name'] ?? '');
-        $course = trim($_POST['student_course'] ?? '');
+        if ($firstName !== '' && $lastName !== '' && $position !== '' && $contactNumber !== '' && $email !== '' && $address !== '' && $status !== '') {
 
-        if($firstName !== '' && $lastName !=='' && $course!==''){
-
-            $sql=("
-                UPDATE students
+            $stmt = $pdo->prepare("
+                UPDATE agents
                 SET
-                    student_first_name=?,
-                    student_last_name=?,
-                    student_course =?
-                WHERE student_id=?
+                    agent_first_name = ?,
+                    agent_last_name = ?,
+                    agent_position = ?,
+                    agent_contact_number = ?,
+                    agent_email = ?,
+                    agent_address = ?,
+                    agent_status = ?
+                WHERE agent_id = ?
             ");
-
-            $stmt = $pdo->prepare($sql);
 
             $stmt->execute([
                 $firstName,
                 $lastName,
-                $course,
-                $studentId
+                $position,
+                $contactNumber,
+                $email,
+                $address,
+                $status,
+                $agentId
             ]);
 
-            $_SESSION['alert'] = 'Student Updated Successfully';
-
-            header("Location: index.php?section=students");
+            header("Location: index.php?section=agents");
             exit;
-
         }
     }
-
 }
 
 
