@@ -1051,12 +1051,12 @@ if ($section === 'assignments' && $action === 'done') {
                 <p>
                     <label>Assignment Date</label>
                     <br>
-                    <input type="date" name="assignment_date" value="<?= date('Y-m-d', strtotime($assignment['assignment_date'])) ?>" required />
+                    <input type="datetime-local" name="assignment_date" value="<?= date('Y-m-d\TH:i', strtotime($assignment['assignment_date'])) ?>" required />
                 </p>
                 <p>
                     <label>Assignment End Date</label>
                     <br>
-                    <input type="date" name="assignment_end_date" value="<?= $assignment['assignment_end_date'] ? date('Y-m-d', strtotime($assignment['assignment_end_date'])) : '' ?>" />
+                    <input type="datetime-local" name="assignment_end_date" value="<?= $assignment['assignment_end_date'] ? date('Y-m-d\TH:i', strtotime($assignment['assignment_end_date'])) : '' ?>" />
                 </p>
 
                 <button type="submit">
