@@ -144,149 +144,113 @@ if ($section === 'agents' && $action === 'update') {
     }
 }
 
-
-// Fetch books
-if ($section === 'books') {
-
+// Baranggay
+if ($section === 'baranggay') {
     $stmt = $pdo->query("
         SELECT *
-        FROM books
-        ORDER BY book_id DESC
+        FROM baranggay
+        ORDER BY baranggay_id DESC
     ");
 
-    $books = $stmt->fetchAll();
+    $baranggays = $stmt->fetchAll();
 }
 
+// Create Baranggay
+if ($section === 'baranggay' && $action === 'create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 
-// BOOKS CREATE
-if ($section === 'books' && $action === 'create') {
+    $name     = trim($_POST['baranggay_name'] ?? '');
+    $location = trim($_POST['baranggay_location'] ?? '');
+    $area     = trim($_POST['area_description'] ?? '');
+    $captain  = trim($_POST['baranggay_captain'] ?? '');
+    $contact  = trim($_POST['baranggay_contact_number'] ?? '');
+
+    if ($name !== '' && $location !== '' && $area !== '') {
+
+        $stmt = $pdo->prepare("
+            INSERT INTO baranggay (
+                baranggay_name,
+                baranggay_location,
+                area_description,
+                baranggay_captain,
+                baranggay_contact_number
+            )
+            VALUES (?, ?, ?, ?, ?)
+        ");
+
+        $stmt->execute([
+            $name,
+            $location,
+            $area,
+            $captain,
+            $contact
+        ]);
+
+        header("Location: index.php?section=baranggay");
+        exit;
+    }
+}
+
+// Update Baranggay
+if ($section === 'baranggay' && $action === 'update') {
+
+    $id = (int) ($_GET['id'] ?? 0);
+
+    $stmt = $pdo->prepare("
+        SELECT *
+        FROM baranggay
+        WHERE baranggay_id = ?
+    ");
+
+    $stmt->execute([$id]);
+    $baranggay = $stmt->fetch();
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-        $title    = trim($_POST['book_title'] ?? '');
-        $author   = trim($_POST['book_author'] ?? '');
-        $category = trim($_POST['book_category'] ?? '');
+        $name     = trim($_POST['baranggay_name'] ?? '');
+        $location = trim($_POST['baranggay_location'] ?? '');
+        $area     = trim($_POST['area_description'] ?? '');
+        $captain  = trim($_POST['baranggay_captain'] ?? '');
+        $contact  = trim($_POST['baranggay_contact_number'] ?? '');
 
-        if ($title !== '' && $author !== '' && $category !== '') {
+        if ($name !== '' && $location !== '' && $area !== '') {
 
             $stmt = $pdo->prepare("
-                INSERT INTO books (
-                    book_title,
-                    book_author,
-                    book_category
-                )
-                VALUES (?, ?, ?)
+                UPDATE baranggay
+                SET
+                    baranggay_name = ?,
+                    baranggay_location = ?,
+                    area_description = ?,
+                    baranggay_captain = ?,
+                    baranggay_contact_number = ?
+                WHERE baranggay_id = ?
             ");
 
             $stmt->execute([
-                $title,
-                $author,
-                $category
+                $name,
+                $location,
+                $area,
+                $captain,
+                $contact,
+                $id
             ]);
 
-            header("Location: index.php?section=books");
+            header("Location: index.php?section=baranggay");
             exit;
         }
     }
 }
 
-// BOOKS UPDATE
-if ($section === 'books' && $action === 'update') {
+// Delete Baranggay
+if ($section === 'baranggay' && $action === 'delete') {
+    $id = (int) ($_GET['id'] ?? 0);
 
-    $bookId = (int) ($_GET['id'] ?? 0);
+    $pdo->prepare("
+        DELETE FROM baranggay
+        WHERE baranggay_id = ?
+    ")->execute([$id]);
 
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-        $title    = trim($_POST['book_title'] ?? '');
-        $author   = trim($_POST['book_author'] ?? '');
-        $category = trim($_POST['book_category'] ?? '');
-
-        $stmt = $pdo->prepare("
-            UPDATE books
-            SET
-                book_title = ?,
-                book_author = ?,
-                book_category = ?
-            WHERE book_id = ?
-        ");
-
-        $stmt->execute([
-            $title,
-            $author,
-            $category,
-            $bookId
-        ]);
-
-        header("Location: index.php?section=books");
-        exit;
-    }
-
-    $stmt = $pdo->prepare("
-        SELECT *
-        FROM books
-        WHERE book_id = ?
-    ");
-
-    $stmt->execute([$bookId]);
-
-    $book = $stmt->fetch();
-
-    if (!$book) {
-        die("Book not found.");
-    }
-}
-
-// Fetch Borrow Records
-if($section === 'borrow'){
-
-    // Fetch Students for borrow form
-    $stmt=$pdo->query("
-        SELECT
-            student_id,
-            student_first_name,
-            student_last_name
-        FROM students
-        ORDER BY student_last_name,student_first_name
-    ");
-
-    $students  =  $stmt->fetchAll();
-
-    // Fetch Books for borrow form
-    $stmt=$pdo->query("
-        SELECT
-            book_id,
-            book_title,
-            book_author
-        FROM books
-        ORDER By book_title
-    ");
-
-    $books = $stmt->fetchAll();
-
-    $stmt = $pdo->query("
-        SELECT
-            borrow.borrow_id,
-            borrow.borrow_date,
-            borrow.borrow_return_date,
-
-            students.student_first_name,
-            students.student_last_name,
-
-            books.book_title,
-            books.book_author
-
-        FROM borrow
-
-        INNER JOIN students
-            ON borrow.student_id = students.student_id
-
-        INNER JOIN books
-            ON borrow.book_id = books.book_id
-
-        ORDER BY borrow.borrow_id DESC
-    ");
-
-    $borrowRecords = $stmt->fetchAll();
+    header("Location: index.php?section=baranggay");
+    exit;
 }
 
 // Borrow a book
