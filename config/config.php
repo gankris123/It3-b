@@ -5,6 +5,8 @@ require_once(__DIR__ . '/../functions/activity.php');
 require_once(__DIR__ . '/../functions/auth.php');
 require_once(__DIR__ . '/../functions/redirect.php');
 require_once(__DIR__ . '/../functions/session.php');
+require_once(__DIR__ . '/../functions/csv.php');
+require_once(__DIR__ . '/../functions/csrf.php');
 define('BASE_URL', 'http://localhost/it3b'); 
 
 define('DB_HOST', 'localhost');
