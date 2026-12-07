@@ -240,27 +240,13 @@ if ($section === 'baranggay' && $action === 'update') {
     }
 }
 
-// Delete Baranggay
-if ($section === 'baranggay' && $action === 'delete') {
-    $id = (int) ($_GET['id'] ?? 0);
-
-    $pdo->prepare("
-        DELETE FROM baranggay
-        WHERE baranggay_id = ?
-    ")->execute([$id]);
-
-    header("Location: index.php?section=baranggay");
-    exit;
-}
-
-
 // Assignments
 if ($section === 'assignments') {
     $stmt = $pdo->query("
         SELECT
             a.*,
             ag.agent_first_name,
-            ag.agent_last_name,
+            ag.agent_last_name, 
             b.baranggay_name
         FROM assignments a
         INNER JOIN agents ag
@@ -918,10 +904,7 @@ if ($section === 'assignments' && $action === 'done') {
                                 <a href="index.php?section=baranggay&action=update&id=<?= $bg['baranggay_id'] ?>">
                                     Edit
                                 </a>
-                                <a href="index.php?section=baranggay&action=delete&id=<?= $bg['baranggay_id'] ?>"
-                                    onclick="return confirm('Delete?');">
-                                    Delete
-                                </a>
+                            
                             </td>
                         </tr>
                     <?php endforeach; ?>
