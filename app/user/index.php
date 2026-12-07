@@ -407,3 +407,260 @@ if ($agentId) {
 </head>
 
 <body>
+
+ <div class="topbar">
+        <div class="profile">
+            <div class="avatar">
+                <?= htmlspecialchars($initials) ?>
+            </div>
+
+            <div class="profile-text">
+                <div class="profile-name">
+                    <?= htmlspecialchars($agentName ?: 'Agent') ?>
+                </div>
+
+                <div class="profile-status">
+                    Logged in
+                </div>
+            </div>
+        </div>
+
+        <a href="../auth/signout.php">Sign Out</a>
+    </div>
+
+
+    <div class="dashboard">
+
+        <?php if (!$agentId): ?>
+
+            <div class="recent-list">
+                <p style="color:#9e9e9e;">
+                    No agent profile linked to your account.
+                </p>
+            </div>
+
+        <?php else: ?>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Total</span>
+                        <span class="material-icons">emoji_events</span>
+                    </div>
+
+                    <div class="stat-number">
+                        <?= $totalAcc ?>
+                    </div>
+
+                    <div class="stat-sub">
+                        accomplishments
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">This month</span>
+                        <span class="material-icons">calendar_month</span>
+                    </div>
+
+                    <div class="stat-number">
+                        <?= $monthAcc ?>
+                    </div>
+
+                    <div class="stat-sub">
+                        logged
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">With assignment</span>
+                        <span class="material-icons">assignment</span>
+                    </div>
+
+                    <div class="stat-number">
+                        <?= $assignedAcc ?>
+                    </div>
+
+                    <div class="stat-sub">
+                        linked
+                    </div>
+                </div>
+
+            </div>
+
+
+            <div class="charts-grid">
+
+                <div class="chart-card">
+                    <div class="chart-title">
+                        Accomplishments · last 6 months
+                    </div>
+
+                    <canvas id="accChart" width="400" height="200"></canvas>
+                </div>
+
+
+                <div class="chart-card">
+                    <div class="chart-title">
+                        Accomplishments by Baranggay
+                    </div>
+
+                    <canvas id="baranggayChart" width="400" height="200"></canvas>
+                </div>
+
+            </div>
+
+
+            <div class="recent-list">
+
+                <div class="recent-header">
+                    <h3>
+                        <span class="material-icons">receipt_long</span>
+                        Recent accomplishments
+                    </h3>
+                </div>
+
+                <?php if (empty($recent)): ?>
+
+                    <div class="row-item" style="color:#9e9e9e; justify-content:center;">
+                        No accomplishments yet.
+                    </div>
+
+                <?php else: ?>
+
+                    <?php foreach ($recent as $r): ?>
+
+                        <div class="row-item">
+
+                            <div class="row-desc">
+                                <span class="material-icons">emoji_events</span>
+                                <?= htmlspecialchars($r['accomplishment_description']) ?>
+                            </div>
+
+                            <div class="row-date">
+                                <span class="material-icons">calendar_today</span>
+                                <?= htmlspecialchars(date('M d, Y', strtotime($r['created_at']))) ?>
+                            </div>
+
+                            <div class="chip <?= $r['assignment_id'] ? 'linked' : 'general' ?>">
+                                <?= $r['assignment_id'] ? 'Linked' : 'General' ?>
+                            </div>
+
+                        </div>
+
+                    <?php endforeach; ?>
+
+                <?php endif; ?>
+
+            </div>
+
+        <?php endif; ?>
+
+    </div>
+
+
+    <?php if ($agentId): ?>
+
+        <script>
+            // ---------- BAR: ACCOMPLISHMENTS LAST 6 MONTHS ----------
+            const ctx = document.getElementById('accChart').getContext('2d');
+
+            new Chart(ctx, {
+                type: 'bar',
+
+                data: {
+                    labels: <?= json_encode($monthLabels) ?>,
+
+                    datasets: [{
+                        label: 'Accomplishments',
+                        data: <?= json_encode($monthCounts) ?>,
+                        backgroundColor: '#1976d2',
+                        borderRadius: 0,
+                        barPercentage: 0.6
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        },
+
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        </script>
+
+
+        <script>
+            // ---------- DOUGHNUT: ACCOMPLISHMENTS BY BARANGAY ----------
+            const bCtx = document.getElementById('baranggayChart').getContext('2d');
+
+            new Chart(bCtx, {
+                type: 'doughnut',
+
+                data: {
+                    labels: <?= json_encode($barangayLabels) ?>,
+
+                    datasets: [{
+                        label: 'Accomplishments',
+                        data: <?= json_encode($barangayCounts) ?>,
+                        backgroundColor: [
+                            '#1976d2',
+                            '#4caf50',
+                            '#ff9800',
+                            '#f44336',
+                            '#9c27b0',
+                            '#795548'
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 4
+                    }]
+                },
+
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    cutout: '65%',
+
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+
+                            labels: {
+                                padding: 16,
+
+                                font: {
+                                    size: 12
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        </script>
+
+    <?php endif; ?>
+
+</body>
+</html>
