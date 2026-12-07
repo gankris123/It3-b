@@ -23,63 +23,67 @@ try{
 // Session
 session_start();
 
-// Determin current section
-$section = $_GET['section'] ?? 'students';
+// Determine current section
+$section = $_GET['section'] ?? 'agents';
 
 // CRUD Operations
 $action = $_GET['action'] ?? '';
 
 
-// Students
+// Agents
 
-
-// Fetch students
-if($section === 'students'){
+// Fetch agents
+if ($section === 'agents') {
     $stmt = $pdo->query("
-        SELECT * 
-        FROM students
-        ORDER by student_id DESC
+        SELECT *
+        FROM agents
+        ORDER BY agent_id DESC
     ");
 
-    $students = $stmt->fetchAll();
+    $agents = $stmt->fetchAll();
 }
 
-// Create Student
-if($section==='students' && $action==='create'){
+// Create Agent
+if ($section === 'agents' && $action === 'create') {
 
-    if($_SERVER['REQUEST_METHOD'] === 'POST'){
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-        $firstName = trim($_POST['student_first_name'] ?? '');
-        $lastName = trim($_POST['student_last_name'] ?? '');
-        $course = trim($_POST['student_course'] ?? '');
+        $firstName     = trim($_POST['agent_first_name'] ?? '');
+        $lastName      = trim($_POST['agent_last_name'] ?? '');
+        $position      = trim($_POST['agent_position'] ?? '');
+        $contactNumber = trim($_POST['agent_contact_number'] ?? '');
+        $email         = trim($_POST['agent_email'] ?? '');
+        $address       = trim($_POST['agent_address'] ?? '');
 
-        if($firstName !== '' && $lastName !=='' && $course!==''){
+        if ($firstName !== '' && $lastName !== '' && $position !== '' && $contactNumber !== '' && $email !== '' && $address !== '') {
 
-            $sql=("
-                INSERT INTO students (
-                    student_first_name,
-                    student_last_name,
-                    student_course
+            $stmt = $pdo->prepare("
+                INSERT INTO agents (
+                    agent_code,
+                    agent_first_name,
+                    agent_last_name,
+                    agent_position,
+                    agent_contact_number,
+                    agent_email,
+                    agent_address
                 )
-                VALUES (?,?,?)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
             ");
 
-            $stmt = $pdo->prepare($sql);
-
             $stmt->execute([
+                'AGT-' . strtoupper(substr(uniqid(), -6)),
                 $firstName,
                 $lastName,
-                $course
+                $position,
+                $contactNumber,
+                $email,
+                $address
             ]);
 
-            //$_SESSION['alert'] = 'Student Saved Successfully';
-
-            header("Location: index.php?section=students");
+            header("Location: index.php?section=agents");
             exit;
-
         }
     }
-
 }
 
 // Update Student
