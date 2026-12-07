@@ -72,14 +72,14 @@ if ($agentId) {
     $rStmt->execute([':aid' => $agentId]);
     $recent = $rStmt->fetchAll();
 
-    // ---------- 4. ACCOMPLISHMENTS LAST 6 MONTHS ----------
+    // ---------- 4. ACCOMPLISHMENTS THIS MONTH ----------
     $mStmt = $pdo->prepare("
         SELECT
             DATE_FORMAT(created_at, '%Y-%m') AS m,
             COUNT(*) AS c
         FROM accomplishments
         WHERE agent_id = :aid
-        AND created_at >= DATE_SUB(CURDATE(), INTERVAL 6 MONTH)
+        AND created_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
         GROUP BY m
         ORDER BY m ASC
     ");
@@ -92,12 +92,9 @@ if ($agentId) {
         $monthly[$r['m']] = (int) $r['c'];
     }
 
-    for ($i = 5; $i >= 0; $i--) {
-        $d = date('Y-m', strtotime("-$i months"));
-
-        $monthLabels[] = date('M', strtotime($d . '-01'));
-        $monthCounts[] = $monthly[$d] ?? 0;
-    }
+    $currentMonth = date('Y-m');
+    $monthLabels[] = date('M', strtotime($currentMonth . '-01'));
+    $monthCounts[] = $monthly[$currentMonth] ?? 0;
 
     // ---------- 5. ACCOMPLISHMENTS BY BARANGAY ----------
     $bStmt = $pdo->prepare("
@@ -495,7 +492,7 @@ if ($agentId) {
 
                 <div class="chart-card">
                     <div class="chart-title">
-                        Accomplishments · last 6 months
+                        Accomplishments · this month
                     </div>
 
                     <canvas id="accChart" width="400" height="200"></canvas>

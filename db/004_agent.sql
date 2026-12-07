@@ -13,25 +13,25 @@ INSERT INTO users
 )
 VALUES
 (
-    'jelbier@email.com',
+    'jelbier@gmail.com',
     'bibing',
     '$2y$10$0u4Y6A9LA21mddM24brl8OSlYHjxlCd5iQR0Lwna5r1LoCQ41tdeG',
     'user'
 ),
 (
-    'junbers@email.com',
+    'junbers@gmail.com',
     'junber',
     '$2y$10$0u4Y6A9LA21mddM24brl8OSlYHjxlCd5iQR0Lwna5r1LoCQ41tdeG',
     'user'
 ),
 (
-    'matt@email.com',
+    'matt@gmail.com',
     'mattdong',
     '$2y$10$0u4Y6A9LA21mddM24brl8OSlYHjxlCd5iQR0Lwna5r1LoCQ41tdeG',
     'user'
 ),
 (
-    'jv@email.com',
+    'jv@gmail.com',
     'jv',
     '$2y$10$0u4Y6A9LA21mddM24brl8OSlYHjxlCd5iQR0Lwna5r1LoCQ41tdeG',
     'user'
