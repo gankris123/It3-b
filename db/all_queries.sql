@@ -137,3 +137,78 @@ SELECT
         INNER JOIN baranggay b
             ON a.baranggay_id = b.baranggay_id
         ORDER BY a.assignment_id DESC
+
+
+-- Fetch agents for assignment form
+SELECT
+            agent_id,
+            agent_first_name,
+            agent_last_name,
+            agent_status
+        FROM agents
+        ORDER BY agent_last_name
+
+-- Fetch barangays for assignment form
+SELECT
+            baranggay_id,
+            baranggay_name
+        FROM baranggay
+        ORDER BY baranggay_name
+
+-- Re-check agent status on the server
+    SELECT agent_status
+            FROM agents
+            WHERE agent_id = ? 
+
+            INSERT INTO assignments (
+                agent_id,
+                baranggay_id,
+                shift_name,
+                assignment_date,
+                assignment_end_date
+            )
+            VALUES (?, ?, ?, ?, ?)
+
+            UPDATE agents
+            SET agent_status = 'assigned'
+            WHERE agent_id = ?
+            
+-- UPDATE ASSIGNMENT 
+ SELECT *
+        FROM assignments
+        WHERE assignment_id = ?
+
+
+
+        UPDATE assignments
+                SET
+                    agent_id = ?,
+                    baranggay_id = ?,
+                    shift_name = ?,
+                    assignment_date = ?,
+                    assignment_end_date = ?
+                WHERE assignment_id = ?
+
+-- DONE ASSIGNMENT 
+                SELECT agent_id
+        FROM assignments
+        WHERE assignment_id = ?
+
+        UPDATE assignments
+            SET
+                assignment_status = 'completed',
+                assignment_end_date = CURRENT_TIMESTAMP
+            WHERE assignment_id = ?
+
+            UPDATE agents
+            SET agent_status = 'available'
+            WHERE agent_id = ?
+
+-- Reflect to agent's accomplishments
+ INSERT INTO accomplishments (
+    agent_id,
+    assignment_id,
+    accomplishment_description
+)
+VALUES (?,?,?);
+
