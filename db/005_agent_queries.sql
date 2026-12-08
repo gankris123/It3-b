@@ -1,0 +1,85 @@
+
+-- 1. FETCH ALL AGENTS (List View)
+
+SELECT *
+FROM agents
+ORDER BY agent_id DESC;
+
+-- 2. CREATE AGENT (Insert)
+INSERT INTO agents (
+    agent_code,
+    agent_first_name,
+    agent_last_name,
+    agent_position,
+    agent_contact_number,
+    agent_email,
+    agent_address
+)
+VALUES (?, ?, ?, ?, ?, ?, ?);
+
+
+-- 3. GET SINGLE AGENT BY ID (Edit Form)
+
+SELECT *
+FROM agents
+WHERE agent_id = ?;
+
+
+-- 4. UPDATE AGENT
+UPDATE agents
+SET
+    agent_first_name = ?,
+    agent_last_name = ?,
+    agent_position = ?,
+    agent_contact_number = ?,
+    agent_email = ?,
+    agent_address = ?,
+    agent_status = ?
+WHERE agent_id = ?;
+
+
+-- 5. FETCH AGENTS FOR ASSIGNMENT DROPDOWN
+SELECT
+    agent_id,
+    agent_first_name,
+    agent_last_name,
+    agent_status
+FROM agents
+ORDER BY agent_last_name;
+
+
+
+-- 6. CHECK AGENT STATUS (Server-side Validation)
+
+SELECT agent_status
+FROM agents
+WHERE agent_id = ?;
+
+
+
+-- 7. MARK AGENT AS ASSIGNED (After Creating Assignment)
+
+UPDATE agents
+SET agent_status = 'assigned'
+WHERE agent_id = ?;
+
+
+-- 8. MARK AGENT AS AVAILABLE (After Completing Assignment)
+
+UPDATE agents
+SET agent_status = 'available'
+WHERE agent_id = ?;
+
+
+
+-- 9. ASSIGNMENTS LIST WITH AGENT NAMES (Join)
+
+SELECT
+    a.*,
+    ag.agent_first_name,
+    ag.agent_last_name,
+    b.baranggay_name
+FROM assignments a
+INNER JOIN agents ag ON a.agent_id = ag.agent_id
+INNER JOIN baranggay b ON a.baranggay_id = b.baranggay_id
+ORDER BY a.assignment_id DESC;
