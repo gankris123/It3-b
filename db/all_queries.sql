@@ -205,10 +205,68 @@ SELECT
             WHERE agent_id = ?
 
 -- Reflect to agent's accomplishments
- INSERT INTO accomplishments (
+INSERT INTO accomplishments (
     agent_id,
     assignment_id,
     accomplishment_description
 )
 VALUES (?,?,?);
 
+
+// ---------- 1. RESOLVE AGENT ----------
+
+    SELECT agent_id, agent_first_name, agent_last_name
+    FROM agents
+    WHERE user_id = :uid
+    LIMIT 1
+
+    SELECT COUNT(*)
+        FROM accomplishments
+        WHERE agent_id = " . 
+
+    SELECT COUNT(*)
+        FROM accomplishments
+        WHERE agent_id = " . (int) $agentId . "
+        AND created_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+
+          SELECT COUNT(*)
+        FROM accomplishments
+        WHERE agent_id = " . (int) $agentId . "
+        AND assignment_id IS NOT NULL
+
+SELECT COUNT(*)
+        FROM accomplishments
+        WHERE agent_id = " . (int) $agentId . "
+        AND assignment_id IS NOT NULL
+
+---------- 3. RECENT ACCOMPLISHMENTS ----------
+
+SELECT accomplishment_description, created_at, assignment_id
+        FROM accomplishments
+        WHERE agent_id = :aid
+        ORDER BY accomplishment_id DESC
+        LIMIT 8
+
+  // ---------- 4. ACCOMPLISHMENTS THIS MONTH ----------
+
+SELECT
+            DATE_FORMAT(created_at, '%Y-%m') AS m,
+            COUNT(*) AS c
+        FROM accomplishments
+        WHERE agent_id = :aid
+        AND created_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01')
+        GROUP BY m
+        ORDER BY m ASC
+
+  // ---------- 5. ACCOMPLISHMENTS BY BARANGAY ----------
+SELECT
+            b.baranggay_name,
+            COUNT(a.accomplishment_id) AS c
+        FROM accomplishments a
+        JOIN assignments s
+            ON a.assignment_id = s.assignment_id
+        JOIN baranggay b
+            ON s.baranggay_id = b.baranggay_id
+        WHERE a.agent_id = :aid
+        GROUP BY b.baranggay_id, b.baranggay_name
+        ORDER BY c DESC
