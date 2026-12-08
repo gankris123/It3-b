@@ -105,12 +105,12 @@ COLLATE=utf8mb4_general_ci;
 INSERT INTO agents
     (agent_code, agent_first_name, agent_middle_name, agent_last_name, agent_position, agent_contact_number, agent_email, agent_address, agent_status)
 VALUES
-    ('AGT-001', 'Jelbier', '', 'Bibing', 'Barangay Tanod', '09181234561', 'jelbier@gmail.com', 'Dahilayan, North District', 'available'),
-    ('AGT-002', 'Junber', '', 'Bers', 'Barangay Tanod', '09181234562', 'junbers@gmail.com', 'Sankanan, South District', 'available'),
-    ('AGT-003', 'Matt', '', 'Dong', 'Barangay Tanod', '09181234563', 'matt@gmail.com', 'Ticala, East District', 'available'),
-    ('AGT-004', 'JV', '', '', 'Barangay Tanod', '09181234564', 'jv@gmail.com', 'Lindaban, West District', 'available'),
-    ('AGT-005', 'Neric', '', '', 'Barangay Tanod', '09181234565', 'neric@gmail.com', 'Dahilayan, North District', 'available'),
-    ('AGT-006', 'Gankris', '', 'Ajadja', 'Barangay Tanod', '09181234566', 'ajadja@gmail.com', 'Sankanan, South District', 'available')
+    ('AGT-001', 'Jelbier', 'B.', 'Bayantong', 'Solo investigator', '09181234561', 'jelbier@gmail.com', 'Dahilayan, North District', 'available'),
+    ('AGT-002', 'Junber', 'B', 'Sapio', 'field agent', '09181234562', 'junbers@gmail.com', 'Sankanan, South District', 'available'),
+    ('AGT-003', 'Matt', 'D.', 'Ernane', 'stand by agent', '09181234563', 'matt@gmail.com', 'Ticala, East District', 'available'),
+    ('AGT-004', 'JV', 'L.', 'Espinosa', 'maligya haplas', '09181234564', 'jv@gmail.com', 'Lindaban, West District', 'available'),
+    ('AGT-005', 'Neric', 'B.', 'Bahaynon', 'Mamalit ug cellphone', '09181234565', 'neric@gmail.com', 'Dahilayan, North District', 'available'),
+    ('AGT-006', 'Gankris', 'C.', 'Modesto', 'Get away driver', '09181234566', 'ajadja@gmail.com', 'Sankanan, South District', 'available')
 ON DUPLICATE KEY UPDATE
     agent_code = VALUES(agent_code);
 
