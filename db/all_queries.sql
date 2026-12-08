@@ -270,3 +270,5 @@ SELECT
         WHERE a.agent_id = :aid
         GROUP BY b.baranggay_id, b.baranggay_name
         ORDER BY c DESC
+
+        
