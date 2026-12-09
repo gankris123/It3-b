@@ -1,0 +1,143 @@
+/* style.css */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    color: #222;
+    background: #f5f5f5;
+}
+
+/* Header */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px;
+    background: #fff;
+    border-bottom: 1px solid #ddd;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 20px;
+}
+
+/* Navigation */
+nav {
+    padding: 0 24px;
+    background: #fff;
+    border-bottom: 1px solid #ddd;
+}
+
+nav a {
+    display: inline-block;
+    padding: 10px 14px;
+    color: #222;
+    text-decoration: none;
+}
+
+nav a:hover {
+    background: #eee;
+}
+
+/* Page content */
+.container {
+    max-width: 1100px;
+    margin: 24px auto;
+    padding: 0 24px;
+}
+
+.container h1 {
+    margin: 0 0 12px;
+    font-size: 22px;
+}
+
+.container h2 {
+    margin: 20px 0 12px;
+    font-size: 18px;
+}
+
+/* Links */
+a {
+    color: #0b5cad;
+}
+
+/* Table */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+th,
+td {
+    padding: 8px 10px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+th {
+    background: #eee;
+    font-weight: bold;
+}
+
+tbody tr:hover {
+    background: #fafafa;
+}
+
+/* Forms */
+form {
+    max-width: 480px;
+    padding: 16px;
+    background: #fff;
+    border: 1px solid #ddd;
+}
+
+form p {
+    margin: 0 0 12px;
+}
+
+label {
+    font-weight: bold;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="datetime-local"],
+select {
+    width: 100%;
+    padding: 7px 8px;
+    font-size: 15px;
+    border: 1px solid #bbb;
+    background: #fff;
+}
+
+input:focus,
+select:focus {
+    outline: 2px solid #0b5cad;
+    outline-offset: 0;
+}
+
+/* Buttons */
+button,
+.btn {
+    display: inline-block;
+    padding: 7px 14px;
+    font-size: 15px;
+    color: #fff;
+    background: #333;
+    border: 1px solid #333;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+button:hover,
+.btn:hover {
+    background: #000;
+}
