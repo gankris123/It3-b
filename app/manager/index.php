@@ -339,13 +339,30 @@ if ($section === 'assignments' && $action === 'create' && $_SERVER['REQUEST_METH
             VALUES (?, ?, ?, ?, ?)
         ");
 
-        $stmt->execute([
-            $agentId,
-            $barangayId,
-            $shift,
-            $assignmentDate,
-            $assignmentEndDate !== '' ? $assignmentEndDate : null
-        ]);
+        try {
+            $stmt->execute([
+                $agentId,
+                $barangayId,
+                $shift,
+                $assignmentDate,
+                $assignmentEndDate !== '' ? $assignmentEndDate : null
+            ]);
+        } catch (PDOException $e) {
+            // Handle auto-increment corruption (MySQL error 1467)
+            if ($e->getCode() === 'HY000' && str_contains($e->getMessage(), '1467')) {
+                // Try to reset auto-increment and retry once
+                $pdo->exec("ALTER TABLE assignments AUTO_INCREMENT = 1");
+                $stmt->execute([
+                    $agentId,
+                    $barangayId,
+                    $shift,
+                    $assignmentDate,
+                    $assignmentEndDate !== '' ? $assignmentEndDate : null
+                ]);
+            } else {
+                throw $e;
+            }
+        }
 
         $pdo->prepare("
             UPDATE agents
