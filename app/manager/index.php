@@ -462,6 +462,7 @@ if ($section === 'assignments' && $action === 'done') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Agent Designation System</title>
 </head>
+<link rel="stylesheet" href="style.css">
 <body>
     <h1>Agent Designation System</h1>
     <a href="../auth/signout.php">Sign Out</a>
